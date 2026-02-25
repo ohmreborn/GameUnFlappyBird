@@ -110,6 +110,9 @@ int main(void)
   }
   while (MPU6050_Init(&hi2c1) == 1); // stuck
 
+  HAL_TIM_Base_Start(&htim1);
+  ssd1306_Init();
+  init_obstacle(&htim1);
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -120,17 +123,22 @@ int main(void)
 
     /* USER CODE BEGIN 3 */
     MPU6050_Read_All(&hi2c1, &MPU6050);
+    for (uint8_t i = 0;i<FRAME_COUNT;i++){
+          ssd1306_Fill(Black);
+          update_obstacle(&htim1);
+          update_bird(i, &htim1);
+          ssd1306_UpdateScreen();
+        }
+    // printf(">Gx:%.2f,Gy:%.2f,Gz:%.2f,Ax:%.2f,Ay:%.2f,Az:%.2f\r\n",
+    //     MPU6050.Gx,
+    //     MPU6050.Gy,
+    //     MPU6050.Gz,
+    //     MPU6050.Ax,
+    //     MPU6050.Ay,
+    //     MPU6050.Az
+    // );
 
-    printf(">Gx:%.2f,Gy:%.2f,Gz:%.2f,Ax:%.2f,Ay:%.2f,Az:%.2f\r\n",
-        MPU6050.Gx,
-        MPU6050.Gy,
-        MPU6050.Gz,
-        MPU6050.Ax,
-        MPU6050.Ay,
-        MPU6050.Az
-    );
-
-    HAL_Delay(200);
+    // HAL_Delay(200);
   }
   /* USER CODE END 3 */
 }
